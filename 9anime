@@ -20,4 +20,35 @@
   <a id="launchBtn" class="button">Launch 9Anime</a>
 
   <script>
-    const targetUrl = "
+    const targetUrl = "9animetv.to"; // Current official mirror
+    const proxyUrl = "https://cors-anywhere.herokuapp.com/"; // Public proxy
+
+    document.getElementById('launchBtn').addEventListener('click', () => {
+      // 1. Open the blank window immediately to avoid pop-up blockers
+      const newWin = window.open("about:blank", "_blank");
+      
+      if (!newWin) {
+        alert("Please allow pop-ups to launch!");
+        return;
+      }
+
+      newWin.document.write("Loading 9Anime... please wait.");
+
+      // 2. Fetch the HTML through the proxy
+      fetch(proxyUrl + targetUrl)
+        .then(response => response.text())
+        .then(html => {
+          newWin.document.open();
+          // We add a <base> tag so images/scripts on the page know where to load from
+          const fixedHtml = html.replace('<head>', `<head><base href="${targetUrl}">`);
+          newWin.document.write(fixedHtml);
+          newWin.document.close();
+        })
+        .catch(err => {
+          newWin.document.write("Error: Could not fetch page. The proxy might be down.");
+          console.error(err);
+        });
+    });
+  </script>
+</body>
+</html>
